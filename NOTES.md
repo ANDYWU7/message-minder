@@ -37,7 +37,7 @@ The available model with "luna" in its name is gpt-5.6-luna (verified through Op
 - Reports check: a fictional message and link stayed saved after a browser reload. The saved link excluded its private query value, and reopening it allowed another AI check.
 - The Check screen groups input tools together and shows privacy guidance at review. Saving a report clears the draft, screenshot and visible result after the save succeeds.
 - MVP 5: five scam signs with fictional examples, a clear action for each one, and an FTC source link.
-- MVP 6: every AI instruction from BRIEF.md accompanies each request, plus rules against harmful requests and false safety guarantees. Real checks passed for a bank scam, ordinary message, and malicious instruction. Future answers are not guaranteed correct.
+- MVP 6: tested three fictional scam safety questions (a cousin’s new number, a delivery fee, and an official bank app code), an off-topic poem request, and an unsafe password question. Off-topic and unsafe requests get fixed replies after classification. Check results remain advice and cannot verify senders.
 - Validation: Expo Doctor 20/20; Android, iOS and web bundles built; privacy checks passed; invalid/oversized inputs and foreign browser origins rejected; desktop check → result → save → reload → report review verified. Physical phone use still needs the student's scan check.
 
 ## Privacy and boundaries
