@@ -266,6 +266,9 @@ function Screen() {
             <Button label="Review before sending" disabled={!draft.trim() && !screenshot} onPress={() => setPreview(redact(draft.trim()))} /> :
             <>
               <Text style={styles.heading}>Preview for OpenAI</Text>
+              {preview !== draft.trim() && <Text style={styles.feedback} accessibilityLiveRegion="polite">
+                Some details were removed from this preview before sending.
+              </Text>}
               <Text style={styles.body}>Remove names, passwords, codes, and other private details before sending. For screenshots, crop or cover them first.</Text>
               {!!preview && <Text style={styles.preview}>{preview}</Text>}
               {analyzing && <ActivityIndicator color="#15604F" />}
