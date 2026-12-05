@@ -1,4 +1,4 @@
-const { askOpenAI } = require('../server/ask-openai.cjs');
+const { askOpenAI, CredentialInResponseError } = require('../server/ask-openai.cjs');
 const { getKey } = require('../server/minddo-key.cjs');
 
 const maxRequestBytes = 3_640_000;
@@ -72,7 +72,12 @@ module.exports = async function analyze(request, response, unavailable = webUnav
 
   try {
     return send(response, 200, await askOpenAI(message, screenshot));
-  } catch {
+  } catch (error) {
+    if (error instanceof CredentialInResponseError) {
+      return send(response, 422, {
+        error: 'We hid the AI answer because it may contain a password, code, or other secret. Remove private details from the message or screenshot before trying again.',
+      });
+    }
     return send(response, 502, { error: unavailable });
   }
 };

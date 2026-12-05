@@ -3,6 +3,18 @@ const { join } = require('node:path');
 const { withOpenAIKey } = require('./minddo-key.cjs');
 const { redact } = require('../privacy.cjs');
 
+class CredentialInResponseError extends Error {}
+
+const credentialPatterns = [
+  /\b(?:sk-[a-z\d_-]{8,}|lkt_[a-z\d_-]{8,}|gh[pousr]_[a-z\d_]{16,}|github_pat_[a-z\d_]{16,})\b/i,
+  /\bbearer\s+[a-z\d._~+/-]{16,}/i,
+  /\b(?:password|passphrase|api key|access token|secret key)\s*[:=]\s*["'\x60]?[^\s[\]"'\x60]+/i,
+  /\b(?:pin|passcode|otp|(?:verification|security|sign-in|one-time) code)\b\s*(?:[:=]|\bis\b)?\s*["'\x60]?\d(?:[ -]?\d){3,9}\b/i,
+  /\b[a-z][a-z\d+.-]*:\/\/[^/\s?#@]+:[^/\s?#@]+@/i,
+  /[?&](?:password|passcode|otp|api[_-]?key|(?:access[_-]?)?token)=[^&#\s]+/i,
+  /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/,
+];
+
 const brief = readFileSync(join(__dirname, '../BRIEF.md'), 'utf8');
 const instructions = brief.split('## My AI’s instructions')[1].trim() + `
 
@@ -85,6 +97,13 @@ async function askOpenAI(message, screenshot) {
       analysis.warnings.some((warning) => typeof warning?.sign !== 'string' || typeof warning?.reason !== 'string')) {
     throw new Error('Analysis unavailable');
   }
+  const responseText = [
+    analysis.intent, analysis.overview, ...analysis.nextSteps,
+    ...analysis.warnings.flatMap(({ sign, reason }) => [sign, reason]),
+  ];
+  if (responseText.some((line) => credentialPatterns.some((pattern) => pattern.test(line)))) {
+    throw new CredentialInResponseError();
+  }
   return {
     intent: redact(analysis.intent).slice(0, 260),
     overview: redact(analysis.overview.trim()),
@@ -94,4 +113,4 @@ async function askOpenAI(message, screenshot) {
   };
 }
 
-module.exports = { askOpenAI };
+module.exports = { askOpenAI, CredentialInResponseError };
