@@ -29,6 +29,7 @@ function redact(value) {
       return prefix + linkClue(bareLink);
     })
     .replace(knownKey, '[secret removed]')
+    .replace(tokenLikeText, redactPossibleToken)
     .replace(/\b(?:sk-|lkt_)[a-z\d_-]+/gi, '[secret removed]')
     .replace(/\+?\d(?:[(). -]*\d){6,}/g, '[number removed]')
     .replace(/\p{Nd}{4,}/gu, '[number removed]');
@@ -37,13 +38,22 @@ function redact(value) {
 // A label helps distinguish a secret phrase from ordinary text. Stop at line breaks.
 const labeledSecret = /((?:^|[\s(])(?:password|passphrase|recovery phrase|seed phrase|api[_ -]?key|access[_ -]?token|secret[_ -]?key)[ \t]*[:=][ \t]*)(?!\[(?:number |secret )?removed\])(\S[^\r\n]*)/gi;
 const knownKey = /\b(?:sk-[a-z\d_-]{8,}|lkt_[a-z\d_-]{8,}|gh[pousr]_[a-z\d_]{16,}|github_pat_[a-z\d_]{16,})\b|\bbearer[ \t]+[a-z\d._~+/-]{16,}|-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z]+ )*PRIVATE KEY-----|$)/gi;
+const tokenLikeText = /\b[a-z\d_-]{20,}\b/gi;
+
+function redactPossibleToken(value) {
+  const digitCount = (value.match(/\d/g) || []).length;
+  const hasMixedCase = /[a-z]/.test(value) && /[A-Z]/.test(value);
+  const hasManyDigits = value.length >= 24 && digitCount >= 5 && /[a-z]/i.test(value);
+  return (hasMixedCase && digitCount >= 2) || hasManyDigits ? '[secret removed]' : value;
+}
 
 function redactLabeledSecret(_, label, secret) {
   return label + (/^\p{Nd}{4,}$/u.test(secret.trim()) ? '[number removed]' : '[secret removed]');
 }
 
 function containsSecret(text) {
-  return text.replace(labeledSecret, redactLabeledSecret).replace(knownKey, '[secret removed]') !== text;
+  return text.replace(labeledSecret, redactLabeledSecret)
+    .replace(knownKey, '[secret removed]').replace(tokenLikeText, redactPossibleToken) !== text;
 }
 
 const verificationCode = /\b(?:(?:verification|verifiaction|security|sign[- ]in|one[- ]time)\s+code|otp|passcode|pin)\s*(?:(?:is\b|[:=])\s*)?["'\x60]?\d(?:[ -]?\d){3,9}\b/i;

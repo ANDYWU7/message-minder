@@ -58,3 +58,10 @@ test('hides labeled phrases and recognizable keys while keeping ordinary text', 
   assert.equal(redact('Do not share ghp_fictional1234567890'), 'Do not share [secret removed]');
   assert.equal(redact('See https://example.invalid/?key=sk-fictional12345'), 'See [link domain: example[.]invalid]');
 });
+
+test('hides long key-like strings without a label', () => {
+  const preview = redact('I received w3fdvfb3feF-3DF3fdEf3df by text.');
+  assert.equal(preview, 'I received [secret removed] by text.');
+  assert.equal(redact(preview), preview);
+  assert.equal(redact('Extraordinary explanations and short Abc123 stay readable.'), 'Extraordinary explanations and short Abc123 stay readable.');
+});
