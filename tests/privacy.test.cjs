@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { redact } = require('../privacy.cjs');
+const { redact, containsVerificationCode } = require('../privacy.cjs');
 
 test('removes common secrets and contact details before submission', () => {
   const result = redact('Email me at student@example.com, call 555-123-4567. password: private-demo OTP: 123456 sk-fakecredential123');
@@ -33,4 +33,11 @@ test('reads the host before the path even when the rest has an at sign', () => {
   const link = 'HTTPS://bank-alert.example/reset?email=student@example.com';
   assert.equal(redact(link), '[link domain: bank-alert[.]example]');
   assert.equal(redact('Contact student@www.example.com'), 'Contact [email removed]');
+});
+
+test('blocks typed verification codes including the reported typo', () => {
+  assert.ok(containsVerificationCode('Your verifiaction code: 123456'));
+  assert.ok(containsVerificationCode('Your verification code is 123-456'));
+  assert.equal(containsVerificationCode('Someone asked for my verification code. Is that safe?'), false);
+  assert.equal(containsVerificationCode('Your verification code: [removed]'), false);
 });

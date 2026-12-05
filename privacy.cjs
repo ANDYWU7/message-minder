@@ -27,4 +27,11 @@ function redact(value) {
     .replace(/\+?\d(?:[(). -]*\d){6,}/g, '[number removed]');
 }
 
-module.exports = { redact };
+const verificationCode = /\b(?:(?:verification|verifiaction|security|sign[- ]in|one[- ]time)\s+code|otp|passcode|pin)\s*(?:(?:is\b|[:=])\s*)?["'\x60]?\d(?:[ -]?\d){3,9}\b/i;
+const codeWarning = 'Remove the verification code before asking the AI. You can leave the rest of the message.';
+
+function containsVerificationCode(text) {
+  return verificationCode.test(text);
+}
+
+module.exports = { redact, containsVerificationCode, codeWarning };
