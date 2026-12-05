@@ -7,6 +7,7 @@ import Constants from 'expo-constants';
 import { redact } from './privacy.cjs';
 
 const REPORTS_KEY = 'message-minder-reports-v1';
+const categories = ['Email', 'Social media', 'Text message', 'Uncategorized'];
 const helpError = 'I couldn’t check this message. Check your Wi-Fi and make sure the AI helper is running, then try again.';
 const webHelpError = 'I couldn’t check this message. Try again in a moment.';
 const isWeb = Platform.OS === 'web';
@@ -70,7 +71,18 @@ function WarningDetails({ warnings }) {
   </>;
 }
 
-function SavedReportRow({ entry, busy, onReview }) {
+function CategoryOptions({ options, selected, onChange, disabled }) {
+  return <View style={styles.actionRow}>
+    {options.map((option) => <Pressable key={option} accessibilityRole="button"
+      accessibilityState={{ selected: selected === option, disabled: !!disabled }}
+      disabled={disabled} onPress={() => onChange(option)}
+      style={[styles.categoryOption, selected === option && styles.selected, disabled && styles.dim]}>
+      <Text style={styles.tabText}>{option}</Text>
+    </Pressable>)}
+  </View>;
+}
+
+function SavedReportRow({ entry, category, busy, onReview }) {
   const [expanded, setExpanded] = useState(false);
   const { date, tags, message, analysis } = entry;
   const timestamp = new Date(analysis?.submittedAt || date).toLocaleString(undefined, {
@@ -85,6 +97,7 @@ function SavedReportRow({ entry, busy, onReview }) {
       <Text style={styles.body} aria-hidden>{expanded ? '−' : '+'}</Text>
     </Pressable>
     {expanded && <View style={styles.reportDetails}>
+      <Text style={styles.body}>Category: {category}</Text>
       {!!message && <Text style={styles.preview}>{message}</Text>}
       {analysis ? <>
         <Text accessibilityRole="header" style={styles.heading}>Saved AI explanation</Text>
@@ -112,6 +125,8 @@ function Screen() {
   const [analysis, setAnalysis] = useState(null);
   const [report, setReport] = useState(null);
   const [reports, setReports] = useState([]);
+  const [category, setCategory] = useState('Uncategorized');
+  const [reportFilter, setReportFilter] = useState('All');
   const [reportsError, setReportsError] = useState(false);
   const [reportLinkError, setReportLinkError] = useState('');
   const [recoveryType, setRecoveryType] = useState('I sent money');
@@ -122,6 +137,11 @@ function Screen() {
   const saving = useRef(false);
   const busy = analyzing || savingNow;
   const reportNotice = report?.analysis === analysis ? report : null;
+  const reportRows = reports.map((entry, index) => ({
+    entry,
+    key: entry.date + index,
+    category: categories.includes(entry.category) ? entry.category : 'Uncategorized',
+  })).filter((row) => reportFilter === 'All' || row.category === reportFilter);
 
   useEffect(() => {
     if (tab !== 'Reports') return;
@@ -140,6 +160,7 @@ function Screen() {
     setAnalysis(null);
     setError('');
     setReport(null);
+    setCategory('Uncategorized');
   }
 
   async function chooseScreenshot() {
@@ -209,7 +230,7 @@ function Screen() {
       const existing = JSON.parse((await AsyncStorage.getItem(REPORTS_KEY)) ?? '[]');
       const tags = [...new Set(analysis.warnings.map(({ sign }) => sign))];
       const date = new Date().toISOString();
-      await AsyncStorage.setItem(REPORTS_KEY, JSON.stringify([{ date, tags, message: screenshot ? null : preview, analysis }, ...existing].slice(0, 30)));
+      await AsyncStorage.setItem(REPORTS_KEY, JSON.stringify([{ date, tags, category, message: screenshot ? null : preview, analysis }, ...existing].slice(0, 30)));
       edit('');
       setScreenshot(null);
       setReport({ saved: true, message: 'Report saved. Find it in Reports.' });
@@ -289,6 +310,8 @@ function Screen() {
             <WarningDetails warnings={analysis.warnings} />
             <Button label="I already clicked, shared, or paid" secondary onPress={() => setTab('Get help')} />
             {preview !== null && <>
+              <Text style={styles.heading}>Where did it come from?</Text>
+              <CategoryOptions options={categories} selected={category} onChange={setCategory} disabled={busy} />
               <Button label={savingNow ? 'Saving…' : 'Save a report for review'} onPress={saveReport} disabled={busy} />
               <Text style={styles.body}>{screenshot ? 'Saves the explanation only.' : 'Saves the preview and explanation on this device.'}</Text>
               {!!reportNotice && <Text accessibilityLiveRegion="polite" style={styles.feedback}>{reportNotice.message}</Text>}
@@ -313,11 +336,17 @@ function Screen() {
           : 'Tap a date to read the saved AI explanation. Reports stay on this phone.'}</Text>
         {reportsError && <Text style={styles.feedback}>Couldn’t read saved reports.</Text>}
         {!reportsError && reports.length === 0 && <Text style={styles.preview}>No saved reports yet.</Text>}
-        {!!reports.length && <View style={styles.reportList}>
-          {reports.map((entry, index) => <SavedReportRow key={entry.date + index} entry={entry} busy={busy}
+        {!!reports.length && <>
+          <Text accessibilityRole="header" style={styles.heading}>Filter by category</Text>
+          <CategoryOptions options={['All', ...categories]} selected={reportFilter} onChange={setReportFilter} />
+          {!reportRows.length && <Text style={styles.preview}>No reports in this category.</Text>}
+        </>}
+        {!!reportRows.length && <View style={styles.reportList}>
+          {reportRows.map(({ entry, key, category: savedCategory }) => <SavedReportRow key={key} entry={entry} category={savedCategory} busy={busy}
             onReview={() => {
               setScreenshot(null);
               edit(entry.message);
+              setCategory(savedCategory);
               setPreview(entry.message);
               setAnalysis(entry.analysis ?? null);
               setTab('Check');
@@ -376,6 +405,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 18, gap: 12, borderWidth: 1, borderColor: '#CBDDD4' },
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   actionItem: { flexGrow: 1, flexBasis: 128 },
+  categoryOption: { minHeight: 44, justifyContent: 'center', backgroundColor: '#EDF4F1', paddingHorizontal: 11, borderRadius: 10 },
   resultActions: { borderTopWidth: 1, borderTopColor: '#CBDDD4', paddingTop: 12, gap: 8 },
   reportList: { gap: 6 },
   reportRow: { backgroundColor: '#FFFFFF', borderRadius: 12, borderWidth: 1, borderColor: '#CBDDD4' },

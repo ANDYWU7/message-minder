@@ -36,6 +36,7 @@ The available model with "luna" in its name is gpt-5.6-luna (verified through Op
 - MVP 4: save up to 30 local reports, including the full AI response. Tap a timestamp to open it. New rows use the time the check was sent and older rows use the time they were saved. Text reports can be checked again. The Reports screen links to official U.S. FTC and FBI forms for users to fill out themselves.
 - Reports check: a fictional message and link stayed saved after a browser reload. The saved link excluded its private query value, and reopening it allowed another AI check.
 - The Check screen groups input tools together and shows privacy guidance at review. Saving a report clears the draft, screenshot and visible result after the save succeeds.
+- Choose Email, Social media, Text message, or Uncategorized before saving a report. The Reports filters use that choice locally. Older reports show under Uncategorized.
 - MVP 5: five scam signs with fictional examples, a clear action for each one, and an FTC source link.
 - MVP 6: tested three fictional scam safety questions (a cousin’s new number, a delivery fee, and an official bank app code), an off-topic poem request, and an unsafe password question. Off-topic and unsafe requests get fixed replies after classification. Check results remain advice and cannot verify senders.
 - Validation: Expo Doctor 20/20; Android, iOS and web bundles built; privacy checks passed; invalid/oversized inputs and foreign browser origins rejected; desktop check → result → save → reload → report review verified. Physical phone use still needs the student's scan check.
@@ -64,7 +65,6 @@ Scan the QR with Expo Go SDK 58 and check the phone experience. Record a short d
 
 - The user can access a list of recent scams to stay informed.
 - The user can receive notifications about new scam types.
-- The user can filter messages by categories like email, social media, or texts.
 - The user can view a glossary of terms related to internet safety.
 - The user can practice identifying scams through interactive quizzes.
 - The user can share information about scams with friends or family easily.
