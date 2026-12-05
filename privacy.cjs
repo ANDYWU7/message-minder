@@ -9,7 +9,7 @@ function linkClue(address) {
 
 // One pass keeps an email or a labeled secret inside a URL from splitting it.
 const privateText = new RegExp([
-  /(\b(?:password|passcode|pin|verification code|security code|OTP|account number))\s*[:=]\s*\S+/.source,
+  /(\b(?:password|passcode|pin|verification code|security code|OTP|account number))\s*[:=]\s*(\[number removed\]|\S+)/.source,
   /(\b[a-z][a-z\d+.-]*:\/\/[^\s<>"']+)/.source,
   /(\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b)/.source,
   /(^|[\s([{<="'\u2018\u201c,;])((?:\/\/)?(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+(?:xn--[a-z\d-]+|\p{L}{2,})(?![\p{L}\p{N}-])(?::\d+)?(?:[/?#\\][^\s<>"']*)?)/u.source,
@@ -17,21 +17,24 @@ const privateText = new RegExp([
 
 function redact(value) {
   return value
-    .replace(privateText, (_, secretLabel, url, email, prefix, bareLink) => {
-      if (secretLabel) return secretLabel + ': [removed]';
+    .replace(privateText, (_, secretLabel, secretValue, url, email, prefix, bareLink) => {
+      if (secretLabel) {
+        const numeric = /^\p{Nd}{4,}$/u.test(secretValue) || secretValue.toLowerCase() === '[number removed]';
+        return secretLabel + (numeric ? ': [number removed]' : ': [removed]');
+      }
       if (url) return linkClue(url);
       if (email) return '[email removed]';
       return prefix + linkClue(bareLink);
     })
     .replace(/\b(?:sk-|lkt_)[a-z\d_-]+/gi, '[secret removed]')
-    .replace(/\+?\d(?:[(). -]*\d){6,}/g, '[number removed]');
+    .replace(/\+?\d(?:[(). -]*\d){6,}/g, '[number removed]')
+    .replace(/\p{Nd}{4,}/gu, '[number removed]');
 }
 
 const verificationCode = /\b(?:(?:verification|verifiaction|security|sign[- ]in|one[- ]time)\s+code|otp|passcode|pin)\s*(?:(?:is\b|[:=])\s*)?["'\x60]?\d(?:[ -]?\d){3,9}\b/i;
-const codeWarning = 'Remove the verification code before asking the AI. You can leave the rest of the message.';
 
 function containsVerificationCode(text) {
   return verificationCode.test(text);
 }
 
-module.exports = { redact, containsVerificationCode, codeWarning };
+module.exports = { redact, containsVerificationCode };

@@ -35,9 +35,17 @@ test('reads the host before the path even when the rest has an at sign', () => {
   assert.equal(redact('Contact student@www.example.com'), 'Contact [email removed]');
 });
 
-test('blocks typed verification codes including the reported typo', () => {
+test('recognizes verification codes in AI output including the reported typo', () => {
   assert.ok(containsVerificationCode('Your verifiaction code: 123456'));
   assert.ok(containsVerificationCode('Your verification code is 123-456'));
   assert.equal(containsVerificationCode('Someone asked for my verification code. Is that safe?'), false);
   assert.equal(containsVerificationCode('Your verification code: [removed]'), false);
+});
+
+test('replaces four or more digits and allows checking the cleaned text', () => {
+  assert.equal(redact('Try 123 or 1234 or 987654321.'), 'Try 123 or [number removed] or [number removed].');
+  assert.equal(redact('Your verifiaction code: 123456'), 'Your verifiaction code: [number removed]');
+  const preview = redact('Your verification code: 1234');
+  assert.equal(preview, 'Your verification code: [number removed]');
+  assert.equal(redact(preview), preview);
 });

@@ -4,7 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import { redact, containsVerificationCode, codeWarning } from './privacy.cjs';
+import { redact } from './privacy.cjs';
 
 const REPORTS_KEY = 'message-minder-reports-v1';
 const helpError = 'I couldn’t check this message. Check your Wi-Fi and make sure the AI helper is running, then try again.';
@@ -201,15 +201,6 @@ function Screen() {
     }
   }
 
-  function reviewSubmission() {
-    if (containsVerificationCode(draft)) {
-      setError(codeWarning);
-      return;
-    }
-    setError('');
-    setPreview(redact(draft.trim()));
-  }
-
   async function saveReport() {
     if (saving.current || checking.current || !analysis || preview === null) return;
     saving.current = true;
@@ -272,7 +263,7 @@ function Screen() {
             <Button label="Remove screenshot" secondary disabled={busy} onPress={() => { setScreenshot(null); edit(draft); }} />
           </>}
           {preview === null ?
-            <Button label="Review before sending" disabled={!draft.trim() && !screenshot} onPress={reviewSubmission} /> :
+            <Button label="Review before sending" disabled={!draft.trim() && !screenshot} onPress={() => setPreview(redact(draft.trim()))} /> :
             <>
               <Text style={styles.heading}>Preview for OpenAI</Text>
               <Text style={styles.body}>Remove names, passwords, codes, and other private details before sending. For screenshots, crop or cover them first.</Text>

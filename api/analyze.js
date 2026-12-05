@@ -1,6 +1,5 @@
 const { askOpenAI, CredentialInResponseError } = require('../server/ask-openai.cjs');
 const { getKey } = require('../server/minddo-key.cjs');
-const { containsVerificationCode, codeWarning } = require('../privacy.cjs');
 
 const maxRequestBytes = 3_640_000;
 const webUnavailable = 'I couldn’t check this message. Try again in a moment.';
@@ -64,7 +63,6 @@ module.exports = async function analyze(request, response, unavailable = webUnav
   )) return send(response, 400, { error: 'Choose a smaller JPG or PNG screenshot.' });
   if (!message && !screenshot) return send(response, 400, { error: 'Enter a message or add a screenshot to check.' });
   if (message.length > 8000) return send(response, 413, tooLarge);
-  if (containsVerificationCode(message)) return send(response, 422, { error: codeWarning });
 
   try {
     await getKey();

@@ -48,7 +48,7 @@ The available model with "luna" in its name is gpt-5.6-luna (verified through Op
 - Links with or without https:// are analyzed using the website name and any surrounding message. The preview removes link paths, query values and fragments. The AI does not visit the site or verify its safety.
 - Redaction cannot catch every private detail. Review and remove names, addresses, passwords, codes and account details before sending or saving.
 - The server checks AI answers for recognizable credential patterns before returning them to the app. A match blocks the whole answer and shows a fixed notice. The detector can miss secrets that lack a recognizable pattern.
-- The app and server block typed verification codes before sending a message to the AI, including the spelling “verifiaction code.” Crop or cover codes in screenshots before uploading.
+- The review and server replace runs of four or more digits in typed text with [number removed] and allow checking the cleaned text. Crop or cover codes in screenshots before uploading.
 - Submitted previews go through the computer to OpenAI. The helper does not log or save messages. store:false is requested, but does not promise no provider retention. Reports store reviewed previews and explanations locally, not encrypted; do not save sensitive details.
 - Use the LAN helper on trusted Wi-Fi. The deployed AI route is public and can use your account's AI allowance. Vercel Firewall rate limiting or deployment protection can limit use for a shared demo.
 - expiresAt is expected to be an ISO date string; confirm with MindDo if its format changes.
