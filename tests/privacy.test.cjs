@@ -26,7 +26,7 @@ test('removes private values from a link pasted without https', () => {
   assert.equal(redact('Go to ' + link), 'Go to [link domain: bank-alert[.]example]');
   assert.equal(redact('bank-alert.example'), '[link domain: bank-alert[.]example]');
   assert.equal(redact('//bank-alert.example/verify?password=private'), '[link domain: bank-alert[.]example]');
-  assert.equal(redact('Password: private.example'), 'Password: [removed]');
+  assert.equal(redact('Password: private.example'), 'Password: [secret removed]');
 });
 
 test('reads the host before the path even when the rest has an at sign', () => {
@@ -48,4 +48,13 @@ test('replaces four or more digits and allows checking the cleaned text', () => 
   const preview = redact('Your verification code: 1234');
   assert.equal(preview, 'Your verification code: [number removed]');
   assert.equal(redact(preview), preview);
+});
+
+test('hides labeled phrases and recognizable keys while keeping ordinary text', () => {
+  const plain = 'The message is quite long, and I am asking if it looks suspicious.';
+  const preview = redact(plain + '\nRecovery phrase: fictional example words\nAPI key: demo-abcdef');
+  assert.equal(preview, plain + '\nRecovery phrase: [secret removed]\nAPI key: [secret removed]');
+  assert.equal(redact(preview), preview);
+  assert.equal(redact('Do not share ghp_fictional1234567890'), 'Do not share [secret removed]');
+  assert.equal(redact('See https://example.invalid/?key=sk-fictional12345'), 'See [link domain: example[.]invalid]');
 });

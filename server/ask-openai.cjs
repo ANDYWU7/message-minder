@@ -1,17 +1,13 @@
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { withOpenAIKey } = require('./minddo-key.cjs');
-const { redact, containsVerificationCode } = require('../privacy.cjs');
+const { redact, containsVerificationCode, containsSecret } = require('../privacy.cjs');
 
 class CredentialInResponseError extends Error {}
 
 const credentialPatterns = [
-  /\b(?:sk-[a-z\d_-]{8,}|lkt_[a-z\d_-]{8,}|gh[pousr]_[a-z\d_]{16,}|github_pat_[a-z\d_]{16,})\b/i,
-  /\bbearer\s+[a-z\d._~+/-]{16,}/i,
-  /\b(?:password|passphrase|api key|access token|secret key)\s*[:=]\s*["'\x60]?[^\s[\]"'\x60]+/i,
   /\b[a-z][a-z\d+.-]*:\/\/[^/\s?#@]+:[^/\s?#@]+@/i,
   /[?&](?:password|passcode|otp|api[_-]?key|(?:access[_-]?)?token)=[^&#\s]+/i,
-  /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/,
 ];
 
 const brief = readFileSync(join(__dirname, '../BRIEF.md'), 'utf8');
@@ -100,7 +96,8 @@ async function askOpenAI(message, screenshot) {
     analysis.intent, analysis.overview, ...analysis.nextSteps,
     ...analysis.warnings.flatMap(({ sign, reason }) => [sign, reason]),
   ];
-  if (responseText.some((line) => containsVerificationCode(line) || credentialPatterns.some((pattern) => pattern.test(line)))) {
+  if (responseText.some((line) => containsVerificationCode(line) || containsSecret(line) ||
+      credentialPatterns.some((pattern) => pattern.test(line)))) {
     throw new CredentialInResponseError();
   }
   return {
