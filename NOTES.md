@@ -39,6 +39,7 @@ The available model with "luna" in its name is gpt-5.6-luna (verified through Op
 - Choose Email, Social media, Text message, or Uncategorized before saving a report. The Reports filters use that choice locally. Older reports show under Uncategorized.
 - MVP 5: five scam signs with fictional examples, a clear action for each one, and an FTC source link.
 - MVP 6: every submission is reviewed as message content. The AI assesses requests inside it without carrying them out. Everyday messages get a plain explanation and practical advice based on whether the sender is known or unfamiliar. Check results cannot verify senders.
+- If the message or conversation shows someone gaining trust before making a risky request, the AI can flag **Trust building**. It can also flag **Impersonation** when a claimed identity comes with signs such as a new number and a request for money. Friendly wording alone is not a warning sign. See the [FTC guide to romance scams](https://consumer.ftc.gov/articles/what-know-about-romance-scams) and its [guide to avoiding scams](https://consumer.ftc.gov/articles/how-avoid-scam).
 - Validation: Expo Doctor 20/20; Android, iOS and web bundles built; privacy checks passed; invalid/oversized inputs and foreign browser origins rejected; desktop check → result → save → reload → report review verified. Physical phone use still needs the student's scan check.
 
 ## Privacy and boundaries
