@@ -302,8 +302,10 @@ function Screen() {
           <Text style={styles.body}>{analysis.intent}</Text>
           <Text style={styles.body}>{analysis.overview || (analysis.warnings.length
             ? 'This could be a scam. Open the warning signs to see which clues stood out.'
-            : 'There isn’t enough evidence here to verify this message.')}</Text>
-          <Text style={styles.preview}>AI can miss scams. Before replying, clicking, or paying, verify through a website or number you already trust.</Text>
+            : 'No obvious scam signs stood out in this message.')}</Text>
+          <Text style={styles.preview}>{analysis.warnings.length
+            ? 'Before replying, clicking, or paying, check through a website or number you already trust.'
+            : 'The wording alone can’t confirm who sent it.'}</Text>
           <Text accessibilityRole="header" style={styles.heading}>What to do next</Text>
           {analysis.nextSteps?.map((step, index) => <Text key={index} style={styles.body}>{index + 1}. {step}</Text>)}
           <View style={styles.resultActions}>

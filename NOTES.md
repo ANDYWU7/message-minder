@@ -38,7 +38,7 @@ The available model with "luna" in its name is gpt-5.6-luna (verified through Op
 - The Check screen groups input tools together and shows privacy guidance at review. Saving a report clears the draft, screenshot and visible result after the save succeeds.
 - Choose Email, Social media, Text message, or Uncategorized before saving a report. The Reports filters use that choice locally. Older reports show under Uncategorized.
 - MVP 5: five scam signs with fictional examples, a clear action for each one, and an FTC source link.
-- MVP 6: tested three fictional scam safety questions (a cousin’s new number, a delivery fee, and an official bank app code), an off-topic poem request, and an unsafe password question. Off-topic and unsafe requests get fixed replies after classification. Check results remain advice and cannot verify senders.
+- MVP 6: every submission is reviewed as message content. The AI assesses requests inside it without carrying them out. Everyday messages get a plain explanation and practical advice based on whether the sender is known or unfamiliar. Check results cannot verify senders.
 - Validation: Expo Doctor 20/20; Android, iOS and web bundles built; privacy checks passed; invalid/oversized inputs and foreign browser origins rejected; desktop check → result → save → reload → report review verified. Physical phone use still needs the student's scan check.
 
 ## Privacy and boundaries
